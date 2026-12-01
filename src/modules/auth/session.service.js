@@ -9,6 +9,7 @@ import {
   sendSessionResetVerificationEmail,
   sendVacationReminderEmail,
 } from '../../shared/email.service.js';
+import { revokeVirtualSessionsByUserId } from '../mcp/mcp-oauth.store.js';
 
 const RESET_CODE_TTL_MS = 10 * 60 * 1000;
 const RESET_CODE_RESEND_COOLDOWN_MS = 60 * 1000;
@@ -48,6 +49,7 @@ export async function issueInvitation(user, { throwOnInProcess = false } = {}) {
          updated_at = NOW()`,
       [user.id, requestTokenHash],
     );
+    await revokeVirtualSessionsByUserId(user.id).catch(() => {});
   } catch (error) {
     console.log('Error al crear o actualizar la sesión:', error);
     if (throwOnInProcess && !(error instanceof AppError)) {
@@ -210,6 +212,7 @@ export async function recoverSession(recoveryCode, email = '') {
       [hashToken(token), user.usuario_id],
     );
     await client.query('COMMIT');
+    await revokeVirtualSessionsByUserId(user.usuario_id).catch(() => {});
 
     return { token, user, recoveryCode: cleanCode };
   } catch (error) {
@@ -312,6 +315,7 @@ export async function markSessionAsRequested(user, { initiatedByAdmin = false } 
        updated_at = NOW()`,
     [user.id],
   );
+  await revokeVirtualSessionsByUserId(user.id).catch(() => {});
   try {
     await notifyAdminSessionRequest(user, { initiatedByAdmin });
   } catch {
@@ -351,6 +355,7 @@ export async function revokeSession(userId) {
        updated_at = NOW()`,
     [userId],
   );
+  await revokeVirtualSessionsByUserId(userId).catch(() => {});
 }
 
 /**

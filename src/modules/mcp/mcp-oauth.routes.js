@@ -273,7 +273,7 @@ async function resolveValidatedAuthorizeContext(params, baseUrl) {
       fatalError: {
         title: 'Cliente OAuth no reconocido',
         message:
-          'El cliente no está registrado o su sesión en memoria expiró tras un reinicio. Reconecta el servidor MCP en tu agente para que vuelva a registrarse automáticamente.',
+          'El cliente no está registrado o su registro expiró por inactividad. Reconecta el servidor MCP en tu agente para que vuelva a registrarse automáticamente.',
       },
     };
   }
